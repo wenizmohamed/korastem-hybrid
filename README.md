@@ -1,5 +1,7 @@
 # KoraSTEM — Offline-First Rural STEM Socratic Tutor (Chrome Web + Native Android)
 
+[![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube-FF0000?logo=youtube)](https://youtu.be/LEhdbhLSIAA)
+
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Firebase AI Logic](https://img.shields.io/badge/Firebase_AI_Logic-Hybrid_Inference-orange.svg)](https://firebase.google.com/docs/ai-logic)
 [![BuildHybridAI 2026](https://img.shields.io/badge/Google-%23BuildHybridAI_2026-C2410C.svg)](https://firebasehybridaihackathon.devpost.com/)
