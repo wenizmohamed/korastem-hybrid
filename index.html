@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KoraSTEM — Offline-First Rural STEM Socratic Tutor | #BuildHybridAI 2026</title>
+    <meta
+      name="description"
+      content="Offline-first rural STEM Socratic tutor across Chrome Web and Native Android powered by Firebase AI Logic Hybrid Inference (Gemini Nano 4 on-device + Gemini 4 Hydrogen school Wi-Fi burst)."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23C2410C'/%3E%3Cpath d='M10 25L18 9l8 16h-3.6l-4.4-9.2L13.6 25H10z' fill='%23FAF7F2'/%3E%3Ccircle cx='18' cy='23' r='2.6' fill='%23FDE68A'/%3E%3C/svg%3E"
+    />
+    <!-- Anti-flash Daylight Paper / Midnight Chalkboard theme bootstrap -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("korastem_theme");
+          var theme = saved === "night" ? "night" : "day";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "day");
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Sticky Warm Academic Studio Header -->
+    <header class="studio-header" role="banner">
+      <div class="header-inner">
+        <div class="brand-cluster">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 38 38" width="34" height="34" fill="none">
+              <rect width="38" height="38" rx="10" fill="var(--accent)" />
+              <path d="M10.5 26.5L19 9.5L27.5 26.5H23.6L19 16.9L14.4 26.5H10.5Z" fill="#FAF7F2" />
+              <circle cx="19" cy="24" r="2.7" fill="#FDE68A" />
+              <circle cx="30" cy="8" r="3.4" fill="#22C55E" stroke="#1C1917" stroke-width="1.4" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name-row">
+              <span class="brand-name">KoraSTEM</span>
+              <span class="brand-badge">#BuildHybridAI 2026</span>
+            </div>
+            <div class="brand-sub">Offline-First Rural STEM Socratic Tutor &middot; Chrome Web + Native Kotlin Android</div>
+          </div>
+        </div>
+
+        <!-- Offline Village <-> School Wi-Fi Live Connectivity Switch -->
+        <div class="connectivity-control" role="group" aria-label="Rural Connectivity Mode">
+          <button type="button" id="btnOfflineVillage" class="conn-btn active-offline" aria-pressed="true">
+            <span class="conn-dot dot-offline"></span>
+            <span class="conn-label">Offline Village</span>
+            <span class="conn-sub">0 B &middot; Nano 4</span>
+          </button>
+          <button type="button" id="btnSchoolWifi" class="conn-btn" aria-pressed="false">
+            <span class="conn-dot dot-online"></span>
+            <span class="conn-label">School Wi-Fi</span>
+            <span class="conn-sub">Cloud Burst</span>
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <div class="egress-pill" id="headerEgressPill" title="Total cloud bytes sent across session">
+            <span class="pill-key">EGRESS</span>
+            <span class="pill-val mono" id="headerCloudBytes">0 B</span>
+          </div>
+          <button type="button" id="btnClassroomBurst" class="btn-burst">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" />
+            </svg>
+            <span>6-Problem Classroom Sync</span>
+          </button>
+          <button type="button" id="btnThemeToggle" class="btn-theme" title="Switch Daylight Paper / Midnight Chalkboard">
+            <span id="themeToggleIcon" aria-hidden="true">&#9790;</span>
+            <span id="themeToggleLabel">Chalkboard</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio-shell">
+      <!-- Live Telemetry Strip -->
+      <section class="kpi-strip" aria-label="Hybrid Inference Telemetry">
+        <article class="kpi-card" id="kpiModeCard">
+          <div class="kpi-label">Hybrid Inference Boundary</div>
+          <div class="kpi-value" id="kpiInferenceMode">Offline Village (On-Device)</div>
+          <div class="kpi-meta" id="kpiEngineMeta">Firebase ONLY_ON_DEVICE &middot; Gemini Nano 4 + STEM Engine</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Cloud Egress Meter</div>
+          <div class="kpi-value mono" id="kpiCloudBytes">0 B</div>
+          <div class="kpi-meta" id="kpiCloudMeta">0 B sent in village/bus/exam-hall &middot; &lt; 1.2 KB burst cap</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Local Socratic Latency</div>
+          <div class="kpi-value mono" id="kpiLatencyVal">1.6 ms</div>
+          <div class="kpi-meta" id="kpiTokensSaved">0 tokens kept strictly on-device</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">SM-2 Mastery &amp; SHA-256 Chain</div>
+          <div class="kpi-value mono" id="kpiChainMetric">0 sealed &middot; --%</div>
+          <div class="kpi-meta" id="kpiChainMeta">IndexedDB hash chain intact &middot; Zero PII stored</div>
+        </article>
+      </section>
+
+      <!-- Live Interactive Hybrid Routing Boundary SVG -->
+      <section class="boundary-panel" aria-label="Live Hybrid Routing Boundary Architecture">
+        <div class="boundary-head">
+          <div>
+            <h2 class="section-eyebrow">LIVE HYBRID ROUTING BOUNDARY &middot; FIREBASE AI LOGIC</h2>
+            <p class="boundary-caption" id="boundaryCaption">
+              Village / Bus / Exam-Hall seal active: student solutions and 3-step Socratic hints run 100% locally at 0 B cloud egress.
+            </p>
+          </div>
+          <span class="status-pill offline" id="boundaryPill">ONLY_ON_DEVICE &middot; 0 B EGRESS</span>
+        </div>
+        <div id="hybridBoundarySvgHost" class="svg-host"></div>
+      </section>
+
+      <!-- 3 Clean Studio Tabs -->
+      <nav class="studio-tabs" role="tablist" aria-label="KoraSTEM Workspace Views">
+        <button type="button" role="tab" class="tab-btn active" data-tab="workbench" aria-selected="true">
+          1. Socratic Tutor Workbench
+        </button>
+        <button type="button" role="tab" class="tab-btn" data-tab="plan" aria-selected="false">
+          2. Adaptive Study Plan &amp; Export
+        </button>
+        <button type="button" role="tab" class="tab-btn" data-tab="audit" aria-selected="false">
+          3. Hybrid Audit &amp; Zero-PII Rules
+        </button>
+      </nav>
+
+      <!-- =============================================================== -->
+      <!-- TAB 1: SOCRATIC TUTOR WORKBENCH                                 -->
+      <!-- =============================================================== -->
+      <section id="tab-workbench" class="tab-panel active" role="tabpanel">
+        <!-- 6 Interactive STEM Presets -->
+        <div class="preset-bar" id="presetBar" role="group" aria-label="6 Interactive STEM Presets"></div>
+
+        <div class="workbench-grid">
+          <!-- Left Column: Problem Card & Student Solution Input -->
+          <div class="panel-card">
+            <div class="card-head">
+              <div>
+                <div class="chip-row">
+                  <span class="meta-chip mono" id="probIdChip">PHY-01</span>
+                  <span class="meta-chip" id="probSubjectChip">Physics</span>
+                  <span class="meta-chip subtle" id="probGradeChip">Grade 11 Physics</span>
+                </div>
+                <h1 class="problem-title" id="probTitle">Kinematics Sign Error</h1>
+              </div>
+              <span class="formula-pill mono" id="probFormula">y(t) = v0*t + 0.5*a*t^2</span>
+            </div>
+
+            <p class="problem-prompt" id="probPrompt"></p>
+
+            <div class="editor-header">
+              <label for="studentWorkInput" class="field-label">Student Worked Solution (Kept 100% Local on Device)</label>
+              <div class="quick-fill-row">
+                <button type="button" id="btnLoadTrap" class="btn-ghost-sm">Load Common Misconception</button>
+                <button type="button" id="btnLoadCorrect" class="btn-ghost-sm">Load Verified Solution</button>
+              </div>
+            </div>
+            <textarea
+              id="studentWorkInput"
+              class="work-textarea mono"
+              rows="5"
+              placeholder="Write your step-by-step STEM solution here..."
+            ></textarea>
+
+            <div class="action-row">
+              <button type="button" id="btnSocraticCheck" class="btn-primary">
+                <span>AI Socratic Check (On-Device)</span>
+              </button>
+              <button type="button" id="btnClearLedger" class="btn-secondary">Reset Local Ledger</button>
+            </div>
+
+            <div class="status-banner" id="workbenchStatus" role="status">
+              Ready in Offline Village mode (0 B cloud egress). Click <strong>AI Socratic Check (On-Device)</strong> or run the <strong>6-Problem Classroom Sync</strong>.
+            </div>
+          </div>
+
+          <!-- Right Column: Misconception Diagnosis + 3-Step Socratic Hint Ladder + SM-2 -->
+          <div class="panel-card">
+            <div class="card-head">
+              <div>
+                <div class="section-eyebrow">SOCRATIC DIAGNOSTIC &amp; SM-2 MASTERY</div>
+                <h2 class="card-title" id="diagTitle">Awaiting Student Step Analysis</h2>
+              </div>
+              <span class="code-badge neutral mono" id="diagCodeBadge">STANDBY</span>
+            </div>
+
+            <p class="diag-summary" id="diagSummary">
+              KoraSTEM detects exact conceptual errors locally without spoiling the final answer on Hint 1.
+            </p>
+
+            <!-- 3-Step Progressive Socratic Hint Ladder -->
+            <div class="hint-ladder" id="hintLadderContainer">
+              <div class="hint-step unlocked" id="hintStep1">
+                <div class="hint-step-head">
+                  <span class="hint-rung mono">HINT 1 &middot; SOCRATIC NUDGE (ZERO SPOILER)</span>
+                  <span class="hint-tag">OPEN</span>
+                </div>
+                <p class="hint-text" id="hintText1">Run an on-device check to generate your first Socratic guiding question.</p>
+              </div>
+
+              <div class="hint-step locked" id="hintStep2">
+                <div class="hint-step-head">
+                  <span class="hint-rung mono">HINT 2 &middot; STRUCTURAL FORMULA CHECKPOINT</span>
+                  <button type="button" class="btn-unlock" id="btnUnlockHint2" disabled>Unlock Hint 2</button>
+                </div>
+                <p class="hint-text" id="hintText2">Locked until you reflect on Hint 1.</p>
+              </div>
+
+              <div class="hint-step locked" id="hintStep3">
+                <div class="hint-step-head">
+                  <span class="hint-rung mono">HINT 3 &middot; VERIFICATION SCAFFOLD</span>
+                  <button type="button" class="btn-unlock" id="btnUnlockHint3" disabled>Unlock Hint 3</button>
+                </div>
+                <p class="hint-text" id="hintText3">Locked until you inspect Hint 2.</p>
+              </div>
+            </div>
+
+            <!-- SM-2 Local Spaced Repetition Card -->
+            <div class="sm2-strip" id="sm2Strip">
+              <div class="sm2-stat">
+                <span class="sm2-label">SM-2 Mastery</span>
+                <span class="sm2-val mono" id="sm2MasteryVal">--%</span>
+              </div>
+              <div class="sm2-stat">
+                <span class="sm2-label">Ease Factor</span>
+                <span class="sm2-val mono" id="sm2EfVal">2.50</span>
+              </div>
+              <div class="sm2-stat">
+                <span class="sm2-label">Next Review</span>
+                <span class="sm2-val mono" id="sm2IntervalVal">Pending</span>
+              </div>
+              <div class="sm2-stat">
+                <span class="sm2-label">Inference Route</span>
+                <span class="sm2-val mono" id="sm2RouteVal">on-device</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sealed Local SHA-256 Study Ledger Table -->
+        <div class="panel-card ledger-card">
+          <div class="card-head">
+            <div>
+              <div class="section-eyebrow">WEBCRYPTO SHA-256 HASH-CHAINED LOCAL STUDY LEDGER</div>
+              <h2 class="card-title">Offline Attempt Queue &amp; Sync Status</h2>
+            </div>
+            <div class="chip-row">
+              <span class="meta-chip mono" id="ledgerRootPill">root: 000000000000</span>
+              <span class="meta-chip" id="ledgerCountPill">0 attempts</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Attempt</th>
+                  <th>Problem</th>
+                  <th>Misconception Code</th>
+                  <th>SM-2 Mastery</th>
+                  <th>Review</th>
+                  <th>Route</th>
+                  <th>SHA-256 Link</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody">
+                <tr>
+                  <td colspan="8" class="empty-cell">No sealed attempts yet. Check a solution above or click <strong>6-Problem Classroom Sync</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 2: ADAPTIVE STUDY PLAN & EXPORT                             -->
+      <!-- =============================================================== -->
+      <section id="tab-plan" class="tab-panel" role="tabpanel">
+        <div class="charts-grid">
+          <div class="panel-card">
+            <div class="card-head">
+              <div>
+                <div class="section-eyebrow">LOCAL SM-2 SPACED REPETITION</div>
+                <h2 class="card-title">6-Domain STEM Mastery Radar</h2>
+              </div>
+              <span class="meta-chip mono" id="radarAvgChip">Mean: --%</span>
+            </div>
+            <div id="masteryRadarSvgHost" class="svg-host center-svg"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-head">
+              <div>
+                <div class="section-eyebrow">HYBRID PERFORMANCE SPLIT</div>
+                <h2 class="card-title">Latency &amp; Rural Bandwidth Budget</h2>
+              </div>
+              <span class="meta-chip mono" id="burstBudgetChip">0 B / 1200 B cap</span>
+            </div>
+            <div id="latencySplitSvgHost" class="svg-host"></div>
+          </div>
+        </div>
+
+        <!-- 7-Day Adaptive Mastery Plan + Teacher Misconception Heatmap -->
+        <div class="panel-card">
+          <div class="card-head">
+            <div>
+              <div class="section-eyebrow">FIREBASE AI LOGIC ONLY_IN_CLOUD &middot; GEMINI 4 HYDROGEN</div>
+              <h2 class="card-title">7-Day Adaptive Mastery Plan &amp; Teacher Misconception Heatmap</h2>
+            </div>
+            <div class="action-inline">
+              <span class="code-badge neutral mono" id="planSourceBadge">STANDBY</span>
+              <button type="button" id="btnTriggerCloudSync" class="btn-primary-sm">Sync &amp; Synthesize Plan</button>
+              <button type="button" id="btnExportJson" class="btn-secondary-sm">Export JSON Packet</button>
+              <button type="button" id="btnExportMd" class="btn-secondary-sm">Export Markdown Guide</button>
+            </div>
+          </div>
+          <div class="receipt-meta-bar mono" id="receiptMetaBar">
+            Firestore Zero-PII Receipt: waiting for School Wi-Fi burst...
+          </div>
+          <div class="study-plan-body" id="studyPlanBody">
+            Flip to <strong>School Wi-Fi</strong> or click <strong>6-Problem Classroom Sync</strong> to compress offline attempts (&lt; 1.2 KB, zero PII) and synthesize a live 7-Day Adaptive Mastery Plan + Teacher Classroom Misconception Heatmap via <code>gemini-4-hydrogen</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 3: HYBRID AUDIT & ZERO-PII RULES                            -->
+      <!-- =============================================================== -->
+      <section id="tab-audit" class="tab-panel" role="tabpanel">
+        <div class="audit-grid">
+          <!-- Interactive 7-Vector firestore.rules Tester -->
+          <div class="panel-card">
+            <div class="card-head">
+              <div>
+                <div class="section-eyebrow">HARDENED ZERO-PII CLOUD FIRESTORE BOUNDARY</div>
+                <h2 class="card-title">Interactive firestore.rules 7-Vector Tester</h2>
+              </div>
+              <button type="button" id="btnRunAllVectors" class="btn-primary-sm">Run All 7 Vectors</button>
+            </div>
+            <p class="card-desc">
+              Click any vector below to test real <code>/korastem_receipts/{receiptId}</code> schema enforcement against PII leaks, raw homework essays, forged SHA-256 hashes, bandwidth cap breaches, and retroactive deletes.
+            </p>
+            <div class="vector-list" id="vectorList"></div>
+            <div class="vector-inspector">
+              <div class="inspector-head">
+                <span class="mono" id="inspectorTitle">Select a vector to inspect payload &amp; matched rule clause</span>
+                <span class="code-badge neutral mono" id="inspectorVerdict">--</span>
+              </div>
+              <pre class="code-pre mono" id="inspectorPayload">{}</pre>
+            </div>
+          </div>
+
+          <!-- Cryptographic Integrity + Zero-PII Burst Inspector + Audit Log -->
+          <div class="audit-side">
+            <div class="panel-card">
+              <div class="card-head">
+                <div>
+                  <div class="section-eyebrow">CRYPTOGRAPHIC TAMPER PROOF</div>
+                  <h2 class="card-title">SHA-256 Study Ledger Verifier</h2>
+                </div>
+                <div class="action-inline">
+                  <button type="button" id="btnVerifyChain" class="btn-secondary-sm">Verify Chain</button>
+                  <button type="button" id="btnSimulateTamper" class="btn-danger-sm">Simulate Tamper</button>
+                </div>
+              </div>
+              <div class="verify-banner mono" id="chainVerifyBanner">
+                Chain at GENESIS_HASH (000000000000...). Ready to verify.
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="card-head">
+                <div>
+                  <div class="section-eyebrow">COMPRESSED RURAL BURST PAYLOAD (&lt; 1.2 KB)</div>
+                  <h2 class="card-title">Zero-PII Cloud Telemetry Packet</h2>
+                </div>
+                <span class="meta-chip mono" id="burstByteChip">0 B</span>
+              </div>
+              <pre class="code-pre mono" id="burstJsonPreview">{}</pre>
+            </div>
+
+            <div class="panel-card">
+              <div class="card-head">
+                <div>
+                  <div class="section-eyebrow">LIVE RUNTIME TELEMETRY</div>
+                  <h2 class="card-title">Hybrid Routing Audit Trail</h2>
+                </div>
+              </div>
+              <div class="audit-log-list mono" id="auditLogList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="studio-footer">
+      <span>KoraSTEM &middot; #BuildHybridAI 2026 &middot; Apache-2.0 License</span>
+      <span>Firebase AI Logic (Gemini Nano 4 On-Device &lt;-&gt; Gemini 4 Hydrogen Cloud) &middot; Zero-PII Firestore</span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

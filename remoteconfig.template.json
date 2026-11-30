@@ -1,0 +1,29 @@
+{
+  "parameters": {
+    "tutor_cloud_model": {
+      "defaultValue": { "value": "gemini-4-hydrogen" },
+      "description": "Cloud Gemini 4 model (Firebase AI Logic Flagship Efficiency) invoked ONLY on School Wi-Fi sync bursts for 7-Day Adaptive Mastery Plans and Teacher Misconception Heatmaps.",
+      "valueType": "STRING"
+    },
+    "socratic_max_hints": {
+      "defaultValue": { "value": "3" },
+      "description": "Maximum number of progressive Socratic hint rungs unlocked per STEM attempt.",
+      "valueType": "NUMBER"
+    },
+    "sm2_min_ease_factor": {
+      "defaultValue": { "value": "1.3" },
+      "description": "Minimum SuperMemo-2 (SM-2) ease factor floor preventing review interval collapse.",
+      "valueType": "NUMBER"
+    },
+    "max_offline_queue": {
+      "defaultValue": { "value": "250" },
+      "description": "Maximum offline STEM study attempts sealed into local IndexedDB/localStorage SHA-256 ledger.",
+      "valueType": "NUMBER"
+    },
+    "prefer_on_device_socratic": {
+      "defaultValue": { "value": "true" },
+      "description": "Enforce ONLY_ON_DEVICE Gemini Nano inference in rural village, school bus, and exam-hall offline modes.",
+      "valueType": "BOOLEAN"
+    }
+  }
+}

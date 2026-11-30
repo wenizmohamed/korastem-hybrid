@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // KoraSTEM Zero-PII Mastery Receipts:
+    // Stores aggregate misconception counts, SM-2 mean mastery, hybrid inference source,
+    // compressed payload bytes (<= 2048 B), and SHA-256 study ledger chain root ONLY.
+    // Student names, emails, school IDs, and raw student essays are strictly rejected.
+
+    function validCodeCount(counts, key) {
+      return (key in counts) && counts[key] is int && counts[key] >= 0 && counts[key] <= 500;
+    }
+
+    function validMasteryReceipt(data) {
+      return data.keys().hasOnly([
+          'at',
+          'classroomId',
+          'sessionId',
+          'protocolVersion',
+          'misconceptionCounts',
+          'totalAttempts',
+          'meanMasteryScore',
+          'inferenceSource',
+          'offlineQueueFlushed',
+          'cloudBytesSent',
+          'platform',
+          'chainRootSha256'
+        ])
+        && data.classroomId is string && data.classroomId.matches('^CLS-[A-Z0-9-]{4,24}$')
+        && data.sessionId is string && data.sessionId.matches('^kora_[0-9a-f-]{36}$')
+        && data.protocolVersion == 'KORASTEM-SM2-2026'
+        && data.misconceptionCounts is map
+        && data.misconceptionCounts.keys().hasOnly([
+          'SIGN_ERROR',
+          'CHAIN_RULE_OMISSION',
+          'STOICHIOMETRY_RATIO',
+          'PARALLEL_RESISTOR_SUM',
+          'DISCRIMINANT_SIGN',
+          'UNIT_CONVERSION',
+          'CONCEPT_VERIFIED'
+        ])
+        && validCodeCount(data.misconceptionCounts, 'SIGN_ERROR')
+        && validCodeCount(data.misconceptionCounts, 'CHAIN_RULE_OMISSION')
+        && validCodeCount(data.misconceptionCounts, 'STOICHIOMETRY_RATIO')
+        && validCodeCount(data.misconceptionCounts, 'PARALLEL_RESISTOR_SUM')
+        && validCodeCount(data.misconceptionCounts, 'DISCRIMINANT_SIGN')
+        && validCodeCount(data.misconceptionCounts, 'UNIT_CONVERSION')
+        && validCodeCount(data.misconceptionCounts, 'CONCEPT_VERIFIED')
+        && data.totalAttempts is int
+        && data.totalAttempts >= 1
+        && data.totalAttempts == (
+          data.misconceptionCounts.SIGN_ERROR
+          + data.misconceptionCounts.CHAIN_RULE_OMISSION
+          + data.misconceptionCounts.STOICHIOMETRY_RATIO
+          + data.misconceptionCounts.PARALLEL_RESISTOR_SUM
+          + data.misconceptionCounts.DISCRIMINANT_SIGN
+          + data.misconceptionCounts.UNIT_CONVERSION
+          + data.misconceptionCounts.CONCEPT_VERIFIED
+        )
+        && data.meanMasteryScore is number
+        && data.meanMasteryScore >= 0
+        && data.meanMasteryScore <= 100
+        && data.inferenceSource in ['on_device', 'in_cloud', 'hybrid_burst']
+        && data.offlineQueueFlushed is int && data.offlineQueueFlushed >= 0 && data.offlineQueueFlushed <= 500
+        && data.cloudBytesSent is int && data.cloudBytesSent >= 0 && data.cloudBytesSent <= 2048
+        && data.platform in ['web', 'android']
+        && data.chainRootSha256 is string && data.chainRootSha256.matches('^[a-f0-9]{64}$')
+        && data.at == request.time;
+    }
+
+    // Primary Zero-PII Mastery Receipts Collection (append-only, immutable)
+    match /korastem_receipts/{receiptId} {
+      allow read: if receiptId.matches('^KORA-[A-Z0-9-]{4,36}$');
+      allow create: if receiptId.matches('^KORA-[A-Z0-9-]{4,36}$')
+        && validMasteryReceipt(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Cross-Platform Classroom Signal Relay (Android Student Tablet <-> Chrome Teacher Desk)
+    function validClassroomSignal(data) {
+      return data.keys().hasOnly([
+          'problemId',
+          'subject',
+          'misconceptionCode',
+          'masteryScore',
+          'sm2IntervalDays',
+          'inferenceSource',
+          'platform',
+          'entryHash',
+          'at'
+        ])
+        && data.problemId is string && data.problemId.matches('^[A-Z]{3,5}-[0-9]{2}$')
+        && data.subject in ['Physics', 'Calculus', 'Chemistry', 'Circuits', 'Algebra', 'Biology']
+        && data.misconceptionCode in [
+          'SIGN_ERROR',
+          'CHAIN_RULE_OMISSION',
+          'STOICHIOMETRY_RATIO',
+          'PARALLEL_RESISTOR_SUM',
+          'DISCRIMINANT_SIGN',
+          'UNIT_CONVERSION',
+          'CONCEPT_VERIFIED'
+        ]
+        && data.masteryScore is number && data.masteryScore >= 0 && data.masteryScore <= 100
+        && data.sm2IntervalDays is int && data.sm2IntervalDays >= 1 && data.sm2IntervalDays <= 365
+        && data.inferenceSource in ['on_device', 'in_cloud', 'hybrid_burst']
+        && data.platform in ['web', 'android']
+        && data.entryHash is string && data.entryHash.matches('^[a-f0-9]{64}$')
+        && data.at == request.time;
+    }
+
+    match /classrooms/{classroomId}/mastery_signals/{signalId} {
+      allow read: if classroomId.matches('^CLS-[A-Z0-9-]{4,24}$');
+      allow create, update: if classroomId.matches('^CLS-[A-Z0-9-]{4,24}$')
+        && signalId.matches('^[A-Z0-9-]{4,28}$')
+        && validClassroomSignal(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
